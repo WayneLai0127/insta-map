@@ -30,6 +30,28 @@ describe("toPlace", () => {
       author: "demo-a",
     });
   });
+
+  it.each([
+    [-1, 0],
+    [0, 0],
+    [5, 5],
+    [99, 5],
+  ])("shows %d stars as %d", (stars, shown) => {
+    expect(
+      toPlace({
+        id: 1,
+        locationName: "",
+        lat: 0,
+        lng: 0,
+        review: "",
+        stars,
+        contactInfo: " ",
+        openingHours: "",
+        imageUrls: [],
+        author: { name: "" },
+      }),
+    ).toMatchObject({ stars: shown, contact: "" });
+  });
 });
 
 describe("filterByAccount", () => {

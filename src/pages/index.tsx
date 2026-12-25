@@ -39,8 +39,9 @@ const Home = () => {
         places={places}
         accounts={accounts.data ?? []}
         onImageError={() => {
-          if (haveImageUrlsExpired(posts.dataUpdatedAt, Date.now()))
-            void posts.refetch();
+          for (const query of [posts, accounts])
+            if (haveImageUrlsExpired(query.dataUpdatedAt, Date.now()))
+              void query.refetch();
         }}
       />
     </main>

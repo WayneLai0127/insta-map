@@ -15,8 +15,15 @@ describe("phoneUrl", () => {
     ["+886412345", "tel:+886412345"],
   ])("links %s", (contact, url) => expect(phoneUrl(contact)).toBe(url));
 
-  it.each(["", "@handle", "DM me", "12345", "call 04223"])(
-    "does not link %j",
-    (contact) => expect(phoneUrl(contact)).toBeUndefined(),
+  it.each([
+    "",
+    "@handle",
+    "DM me",
+    "123456",
+    "100-200",
+    "       ",
+    "call 04223",
+  ])("does not link %j", (contact) =>
+    expect(phoneUrl(contact)).toBeUndefined(),
   );
 });

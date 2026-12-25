@@ -37,8 +37,9 @@ export const toPlace = (post: PostRow): Place => ({
   lat: Number(post.lat),
   lng: Number(post.lng),
   review: post.review,
-  stars: post.stars,
-  contact: post.contactInfo,
+  // The database column accepts any integer.
+  stars: Math.min(5, Math.max(0, post.stars)),
+  contact: post.contactInfo.trim(),
   openingHours: post.openingHours,
   imageUrls: post.imageUrls,
   author: post.author.name,
