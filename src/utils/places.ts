@@ -44,9 +44,3 @@ export const toPlace = (post: PostRow): Place => ({
   imageUrls: post.imageUrls,
   author: post.author.name,
 });
-
-/** No selected account means all of them. */
-export const filterByAccount = (places: Place[], accounts: string[]) =>
-  accounts.length === 0
-    ? places
-    : places.filter((place) => accounts.includes(place.author));

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { filterByAccount, toPlace, type Place } from "./places";
+import { toPlace } from "./places";
 
 describe("toPlace", () => {
   it("turns the coordinate strings from the API into numbers", () => {
@@ -51,28 +51,5 @@ describe("toPlace", () => {
         author: { name: "" },
       }),
     ).toMatchObject({ stars: shown, contact: "" });
-  });
-});
-
-describe("filterByAccount", () => {
-  const places = [
-    { id: 1, author: "demo-a" },
-    { id: 2, author: "demo-b" },
-    { id: 3, author: "demo-a" },
-  ] as Place[];
-  const idsFor = (...accounts: string[]) =>
-    filterByAccount(places, accounts).map((place) => place.id);
-
-  it("keeps every place when no account is selected", () => {
-    expect(idsFor()).toEqual([1, 2, 3]);
-  });
-
-  it("keeps the places of the selected accounts in order", () => {
-    expect(idsFor("demo-a")).toEqual([1, 3]);
-    expect(idsFor("demo-b", "demo-a")).toEqual([1, 2, 3]);
-  });
-
-  it("matches the whole name only", () => {
-    expect(idsFor("demo", "DEMO-A")).toEqual([]);
   });
 });

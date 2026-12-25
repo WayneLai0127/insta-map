@@ -97,11 +97,11 @@ const Map = ({
       {status !== "ready" && (
         <p
           role="status"
-          className="absolute left-1/2 top-4 -translate-x-1/2 rounded bg-white px-3 py-2 text-sm shadow-md"
+          className="absolute bottom-12 left-1/2 -translate-x-1/2 rounded bg-white px-3 py-2 text-sm shadow-md"
         >
           {status === "loading"
             ? "Loading map..."
-            : "The map could not be loaded. Check your connection and reload the page."}
+            : "The map could not be loaded. Reload the page to try again."}
         </p>
       )}
     </div>
