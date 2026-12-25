@@ -97,7 +97,7 @@ const Map = ({
       {status !== "ready" && (
         <p
           role="status"
-          className="absolute left-1/2 top-1/2 -translate-x-1/2 rounded bg-white px-3 py-2 text-sm shadow-md"
+          className="absolute bottom-12 left-1/2 -translate-x-1/2 rounded bg-white px-3 py-2 text-sm shadow-md"
         >
           {status === "loading"
             ? "Loading map..."
