@@ -31,6 +31,7 @@ const InstagramAccountSelect: React.FC<SelectProps> = ({
     >
       <Select
         id="instagramAccount"
+        instanceId="instagramAccount"
         onChange={onChange}
         value={options.filter((option) =>
           selectedValues.includes(option.value),
