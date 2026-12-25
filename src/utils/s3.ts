@@ -4,6 +4,7 @@ import {
   S3Client,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { IMAGE_URL_TTL_SECONDS } from "./image-url";
 import type { PathType } from "./s3-types";
 
 const accessKeyId = process.env.AWS_S3_ACCESS_KEY_ID;
@@ -33,7 +34,7 @@ const s3 = new S3Client({
 // Define functions for interacting with S3
 export const generatePresignedURL = async (
   objectKey: PathType,
-  expiration = 300,
+  expiration = IMAGE_URL_TTL_SECONDS,
 ): Promise<string> => {
   const command = new GetObjectCommand({
     Bucket: process.env.AWS_S3_BUCKET_NAME!,
