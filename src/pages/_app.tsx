@@ -4,6 +4,7 @@ import Head from "next/head";
 
 import { api } from "~/utils/api";
 
+import "maplibre-gl/dist/maplibre-gl.css";
 import "~/styles/globals.css";
 
 // Nothing uses Clerk yet, so the app must run without a key.
