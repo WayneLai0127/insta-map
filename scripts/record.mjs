@@ -160,9 +160,18 @@ const openChrome = async (dir, { width, height }) => {
       method === "Runtime.consoleAPICalled" &&
       params.type === "error"
     ) {
-      const text = params.args
-        .map((/** @type {any} */ arg) => arg.value ?? arg.description)
-        .join(" ");
+      const values = params.args.map(
+        (/** @type {any} */ arg) => arg.value ?? arg.description,
+      );
+      // Drop the CSS arguments that belong to %c.
+      const specifiers = String(values[0]).match(/%[csdifoO]/g) ?? [];
+      const text = values
+        .filter(
+          (/** @type {any} */ _, /** @type {number} */ i) =>
+            specifiers[i - 1] !== "%c",
+        )
+        .join(" ")
+        .replaceAll("%c", "");
       logs.push(`console.error: ${text.slice(0, 300)}`);
     }
   });
@@ -420,8 +429,9 @@ const recordCommands = async (page, commands) => {
  * @param {Recorder["frames"]} frames
  * @param {string} dir
  * @param {string} out
+ * @param {string} dither Text compresses far better without dithering.
  */
-const encode = (frames, dir, out) => {
+const encode = (frames, dir, out, dither) => {
   const last = frames.at(-1);
   if (!last) throw new Error("Chrome sent no frames");
   // Chrome only sends a frame when the page changes. Idle gaps are cut to 4s.
@@ -445,7 +455,7 @@ const encode = (frames, dir, out) => {
   );
   ffmpeg(
     ...["-i", `${out}.mp4`, "-vf"],
-    "fps=8,scale='min(900,iw)':-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=bayer",
+    `fps=8,scale='min(900,iw)':-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=${dither}`,
     `${out}.gif`,
   );
 };
@@ -502,7 +512,7 @@ try {
     page.close();
   }
   // A failed run is still written, so the failure can be watched.
-  encode(page.frames, dir, out);
+  encode(page.frames, dir, out, isTerminal ? "none" : "bayer");
   console.log(`Wrote ${out}.mp4 and ${out}.gif`);
   if (page.logs.length) console.log(page.logs.join("\n"));
 } catch (error) {

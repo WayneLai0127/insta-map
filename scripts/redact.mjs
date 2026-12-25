@@ -2,24 +2,34 @@ import { homedir, userInfo } from "node:os";
 
 const MIN_LENGTH = 4;
 
+const LOCAL_HOSTS = ["localhost", "127.0.0.1", "[::1]"];
+
 /**
- * Collects every value in the text of a .env file, plus the password of any URL
- * among them.
+ * Collects every value in the text of a .env file, plus the parts of any URL
+ * among them that tools print on their own.
  * @param {string} text
  */
 export const envFileValues = (text) => {
   /** @type {string[]} */
   const values = [];
   const pattern =
-    /^\s*(?:export\s+)?[\w.-]+\s*=[ \t]*("(?:\\.|[^"])*"|'[^']*'|`[^`]*`|[^\r\n]*)/gm;
+    /^\s*(?:export\s+)?[\w.-]+(?:\s*=[ \t]*|:[ \t]+)("(?:\\.|[^"])*"|'[^']*'|`[^`]*`|[^\r\n]*)/gm;
   for (const [, raw = ""] of text.matchAll(pattern)) {
     const quoted = /^(["'`])([\s\S]*)\1$/.exec(raw)?.[2];
-    const value = quoted ?? raw.replace(/\s+#.*$/, "").trim();
-    // A multi-line value is printed a line at a time; \n may also be escaped.
-    values.push(value, ...value.split(/\r?\n|\\n/));
-    if (URL.canParse(value)) {
-      const { password } = new URL(value);
-      values.push(password, safeDecode(password));
+    // Parsers disagree on whether an unquoted "#" starts a comment, so hide both.
+    const candidates =
+      quoted === undefined
+        ? [raw.split("#")[0] ?? "", raw.split(/\s#/)[0] ?? ""]
+        : [quoted];
+    for (const value of candidates.map((candidate) => candidate.trim())) {
+      // A multi-line value is printed a line at a time; \n may also be escaped.
+      values.push(value, ...value.split(/\r?\n|\\n/));
+      if (!URL.canParse(value)) continue;
+      const { username, password, hostname, pathname } = new URL(value);
+      const parts = LOCAL_HOSTS.includes(hostname)
+        ? [password]
+        : [username, password, hostname, pathname.replace(/^\//, "")];
+      values.push(...parts, ...parts.map(safeDecode));
     }
   }
   return values;

@@ -68,7 +68,7 @@ To record commands and their live output:
 npm run record -- terminal out/check --run "npm run check" --run "npm run build"
 ```
 
-The recording shows the commit, each command and its exit code. It stops at the first command that fails, and then exits with an error itself. Commands do not inherit your shell's variables. Values from `.env` files (four characters or longer), `NAME=value` assignments and your home folder are hidden, but watch the result before you publish it.
+The recording shows the commit, each command and its exit code. It stops at the first command that fails, and then exits with an error itself. Commands do not inherit your shell's variables. Values from `.env` files (four characters or longer), the parts of a remote URL among them, `NAME=value` assignments and your home folder are hidden, but watch the result before you publish it.
 
 To record a page, write the steps in a file:
 

@@ -10,6 +10,9 @@ describe("createRedactor", () => {
     ['A="s3cr3t value"', "got s3cr3t value here"],
     ["A='s3cr3t value'", "got s3cr3t value here"],
     ["A=s3cr3t # comment", "got s3cr3t here"],
+    ["A=s3cr3t#comment", "got s3cr3t here"],
+    ["A=abcd#s3cr3t", "got abcd#s3cr3t here"],
+    ["A: s3cr3t", "got s3cr3t here"],
     ["export A=s3cr3t", "got s3cr3t here"],
     ["  A = s3cr3t", "got s3cr3t here"],
     ['A="-----BEGIN\ns3cr3t\nEND-----"', "s3cr3t"],
@@ -18,6 +21,21 @@ describe("createRedactor", () => {
     ['A="mysql://root:s3cr3t%21@localhost/db"', "password is s3cr3t!"],
   ])("hides the value of %j", (env, line) => {
     expect(redactWith(env)(line)).not.toContain("s3cr3t");
+  });
+
+  it("hides every part of a remote URL", () => {
+    const redact = redactWith(
+      'A="mysql://admin:s3cr3t@db.example.com:3306/live"',
+    );
+    expect(redact('database "live" at "db.example.com:3306" for admin')).toBe(
+      'database "***" at "***:3306" for ***',
+    );
+  });
+
+  it("keeps the host, user and name of a local URL", () => {
+    const line = 'database "app_db" at "127.0.0.1:3307" for root';
+    const env = 'A="mysql://root:s3cr3t@127.0.0.1:3307/app_db"';
+    expect(redactWith(env)(line)).toBe(line);
   });
 
   it("hides a longer value before a shorter one it contains", () => {
