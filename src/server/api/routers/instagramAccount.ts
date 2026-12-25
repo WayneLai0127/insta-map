@@ -2,22 +2,32 @@ import type { InstagramAccount } from "@prisma/client";
 import { z } from "zod";
 
 import { createTRPCRouter, publicProcedure } from "~/server/api/trpc";
-import { generatePresignedURL, hasObject } from "~/utils/s3";
+import { generatePresignedURL, listKeys } from "~/utils/s3";
+
+const AVATAR_FOLDER = "image/instagram-user/sm/";
+const DEFAULT_AVATAR = "/favicon.ico";
 
 const addAccountPhotoToInfo = async (accounts: InstagramAccount[]) => {
-  const updatedAccounts = await Promise.all(
-    accounts.map(async (account) => ({
+  try {
+    const keys = new Set(await listKeys(AVATAR_FOLDER));
+    return await Promise.all(
+      accounts.map(async (account) => {
+        const key = `${AVATAR_FOLDER}${account.id}.png` as const;
+        return {
+          ...account,
+          profileImage: keys.has(key)
+            ? await generatePresignedURL(key)
+            : DEFAULT_AVATAR,
+        };
+      }),
+    );
+  } catch (error) {
+    console.error("Could not load account images from S3:", error);
+    return accounts.map((account) => ({
       ...account,
-      profileImage: (await hasObject(
-        `image/instagram-user/sm/${account.id}.png`,
-      ))
-        ? await generatePresignedURL(
-            `image/instagram-user/sm/${account.id}.png`,
-          )
-        : "/favicon.ico",
-    })),
-  );
-  return updatedAccounts;
+      profileImage: DEFAULT_AVATAR,
+    }));
+  }
 };
 
 export const instagramAccountRouter = createTRPCRouter({

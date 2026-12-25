@@ -25,10 +25,10 @@ The app runs at <http://localhost:3000>. MySQL listens on `127.0.0.1:3307`, so i
 The dummy values in `.env.example` are enough to start the app and query the database:
 
 ```bash
-curl 'http://localhost:3000/api/trpc/post.getByIgId?input=%7B%22json%22%3A%7B%22id%22%3A1%7D%7D'
+curl http://localhost:3000/api/trpc/post.getAll
 ```
 
-The home page needs more than that. It looks up images in S3, so without real AWS values it shows "Something went wrong while fetching posts...", and the map needs a real Google Maps key.
+Without real AWS values, posts have no images and accounts use a default avatar; the server logs the S3 error. The map needs a real Google Maps key.
 
 ## Commands
 
