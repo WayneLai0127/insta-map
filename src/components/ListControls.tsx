@@ -38,7 +38,7 @@ const ListControls = ({
         aria-label="Sort places"
         value={sort}
         onChange={(event) => onSort(event.target.value as Sort)}
-        className="hidden h-9 min-w-0 rounded border border-[#ccc] bg-white px-2 md:block"
+        className="h-9 min-w-0 rounded border border-[#ccc] bg-white px-2"
       >
         <option value="newest">Newest first</option>
         <option value="nearest" disabled={!hasLocation}>

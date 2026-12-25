@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/router";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import type { MapRef } from "react-map-gl/maplibre";
 
 import FilterPanel from "./FilterPanel";
@@ -54,7 +55,17 @@ const PlaceMap = ({
   const selectedPlace = visiblePlaces.find((place) => place.id === selectedId);
   // Forget a place that was filtered out, or its card would reopen with the filter off.
   if (selectedId !== null && !selectedPlace) setSelectedId(null);
-  const closeCard = useCallback(() => setSelectedId(null), []);
+
+  // Only matters below md, where the results are a sheet over the map.
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const sheetToggle = useRef<HTMLButtonElement>(null);
+  const opener = useRef<HTMLElement>(null);
+  const closeCard = useCallback(() => {
+    setSelectedId(null);
+    // A row inside the closed sheet cannot take the focus, but the toggle can.
+    if (opener.current?.checkVisibility()) opener.current.focus();
+    else sheetToggle.current?.focus();
+  }, []);
 
   const mapRef = useRef<MapRef>(null);
   const { location, status: locationStatus, locate } = useLocation();
@@ -69,14 +80,50 @@ const PlaceMap = ({
 
   const centerOn = ({ lat, lng }: Point) =>
     mapRef.current?.easeTo({ center: [lng, lat] });
-  const selectPlace = (place: Place) => {
+  const selectPlace = (place: Place, from: HTMLElement) => {
+    opener.current = from;
+    setSheetOpen(false);
     setSelectedId(place.id);
     centerOn(place);
   };
 
   return (
-    <div className="relative flex h-full">
-      <aside className="absolute inset-x-3 top-3 z-10 flex flex-col rounded-lg bg-card shadow-lg md:static md:w-80 md:shrink-0 md:rounded-none">
+    <div className="relative flex h-full flex-col-reverse md:flex-row">
+      <a
+        href="#places"
+        onClick={(event) => {
+          event.preventDefault();
+          document.getElementById("places")?.focus();
+        }}
+        className="z-20 hidden rounded bg-card px-3 py-2 font-medium shadow-lg md:sr-only md:block md:focus:not-sr-only md:focus:absolute md:focus:left-3 md:focus:top-3"
+      >
+        Skip to the list of places
+      </a>
+      <button
+        ref={sheetToggle}
+        type="button"
+        aria-expanded={sheetOpen}
+        aria-controls="results"
+        onClick={() => setSheetOpen(!sheetOpen)}
+        className="flex h-12 shrink-0 items-center justify-center gap-2 border-t bg-card font-medium md:hidden"
+      >
+        {sheetOpen ? (
+          <>
+            Show map <ChevronDown className="h-5 w-5" />
+          </>
+        ) : (
+          <>
+            Search and list ({visiblePlaces.length})
+            <ChevronUp className="h-5 w-5" />
+          </>
+        )}
+      </button>
+      <aside
+        id="results"
+        className={`absolute inset-x-0 bottom-12 z-10 h-[75%] flex-col overflow-y-auto rounded-t-xl bg-card shadow-[0_-4px_16px_rgba(0,0,0,0.2)] md:static md:flex md:h-full md:w-80 md:shrink-0 md:overflow-visible md:rounded-none md:shadow-lg ${
+          sheetOpen ? "flex" : "hidden"
+        }`}
+      >
         <FilterPanel
           accounts={accounts}
           filters={filters}
@@ -89,10 +136,16 @@ const PlaceMap = ({
           status={locationStatus}
           hasLocation={location !== null}
           sort={sort}
-          onLocate={() => locate(centerOn)}
+          onLocate={() =>
+            locate((found) => {
+              if (sheetOpen) sheetToggle.current?.focus();
+              setSheetOpen(false);
+              centerOn(found);
+            })
+          }
           onSort={setSort}
         />
-        <div className="hidden min-h-0 flex-1 overflow-y-auto border-t md:block">
+        <div className="border-t md:min-h-0 md:flex-1 md:overflow-y-auto">
           <PlaceList
             places={listedPlaces}
             selectedId={selectedId}
@@ -101,14 +154,15 @@ const PlaceMap = ({
           />
         </div>
       </aside>
-      <div className="relative min-w-0 flex-1">
+      <div className="relative min-h-0 min-w-0 flex-1">
+        <h1 className="sr-only">Insta Map</h1>
         <Map
           mapRef={mapRef}
           places={visiblePlaces}
           selectedId={selectedId}
           location={location}
           onSelect={selectPlace}
-          onDeselect={closeCard}
+          onDeselect={() => setSelectedId(null)}
         />
         {places.length > 0 && visiblePlaces.length === 0 && (
           <div className="absolute left-1/2 top-1/2 w-64 -translate-x-1/2 rounded-lg bg-card p-4 text-center shadow-lg">

@@ -1,6 +1,6 @@
 # Insta Map
 
-Insta Map plots Instagrammers' place reviews on a map. Pick one or more accounts to see only their reviews, and click a marker to read one.
+Insta Map plots Instagrammers' place reviews on a map with a list beside it. Search, filter by rating or account, sort by distance, and open a place to see its photos, hours and directions. The filters are part of the URL, so a link to them can be shared.
 
 `/demo` shows the same map with invented places and needs no database.
 

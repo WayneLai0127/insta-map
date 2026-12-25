@@ -34,7 +34,7 @@ const Home = () => {
     );
 
   return (
-    <main className="h-screen">
+    <main className="h-[100dvh]">
       <PlaceMap
         places={places}
         accounts={accounts.data ?? []}

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import { Skeleton } from "./ui/skeleton";
 
@@ -9,12 +9,12 @@ interface ImageWithSkeletonProps {
   height: number;
 }
 
-const ImageWithSkeleton: React.FC<ImageWithSkeletonProps> = ({
+const ImageWithSkeleton = ({
   src,
   alt,
   width,
   height,
-}) => {
+}: ImageWithSkeletonProps) => {
   const [isLoading, setIsLoading] = useState(true);
 
   const handleImageLoad = () => {

@@ -15,7 +15,7 @@ const PlaceList = ({
   places: Place[];
   selectedId: number | null;
   location: Point | null;
-  onSelect: (place: Place) => void;
+  onSelect: (place: Place, from: HTMLElement) => void;
 }) => {
   useEffect(() => {
     if (selectedId !== null)
@@ -25,23 +25,21 @@ const PlaceList = ({
   }, [selectedId]);
 
   return (
-    <ul aria-label="Places" className="divide-y">
+    <ul id="places" tabIndex={-1} aria-label="Places" className="divide-y">
       {places.map((place) => (
         <li key={place.id} id={rowId(place.id)}>
           <button
             type="button"
             aria-current={place.id === selectedId}
-            onClick={() => onSelect(place)}
+            onClick={(event) => onSelect(place, event.currentTarget)}
             className="w-full space-y-1 border-l-4 border-transparent px-3 py-3 text-left hover:bg-accent aria-[current=true]:border-blue-700 aria-[current=true]:bg-blue-50"
           >
             <span className="block font-medium">{place.name}</span>
-            <span className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
+            <span className="flex items-center justify-between gap-2 text-sm text-slate-600">
               <Stars value={place.stars} />
               {location && formatDistance(distanceKm(location, place))}
             </span>
-            <span className="block text-sm text-muted-foreground">
-              {place.author}
-            </span>
+            <span className="block text-sm text-slate-600">{place.author}</span>
           </button>
         </li>
       ))}
