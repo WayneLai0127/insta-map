@@ -25,10 +25,19 @@ export const envFileValues = (text) => {
       // A multi-line value is printed a line at a time; \n may also be escaped.
       values.push(value, ...value.split(/\r?\n|\\n/));
       if (!URL.canParse(value)) continue;
-      const { username, password, hostname, pathname } = new URL(value);
+      const url = new URL(value);
+      const { username, password, hostname } = url;
+      // A web URL's path is often an ordinary word such as "docs".
+      const path = /^https?:$/.test(url.protocol) ? "" : url.pathname;
       const parts = LOCAL_HOSTS.includes(hostname)
         ? [password]
-        : [username, password, hostname, pathname.replace(/^\//, "")];
+        : [
+            username,
+            password,
+            hostname,
+            hostname.toLowerCase(),
+            path.replace(/^\//, ""),
+          ];
       values.push(...parts, ...parts.map(safeDecode));
     }
   }
@@ -55,16 +64,17 @@ export const createRedactor = (
   secrets,
   { cwd = process.cwd(), home = homedir(), user = userInfo().username } = {},
 ) => {
-  const hidden = [...new Set(secrets)]
+  /** @param {string} text */
+  const shorten = (text) => text.replaceAll(cwd, ".").replaceAll(home, "~");
+  const hidden = [...new Set([...secrets, ...secrets.map(shorten)])]
     .filter((secret) => secret.trim().length >= MIN_LENGTH)
     .sort((a, b) => b.length - a.length);
   return (line) => {
-    let out = line;
+    // Paths first, or a secret inside one would stop it from matching.
+    let out = shorten(line);
     for (const secret of hidden) out = out.replaceAll(secret, "***");
     return out
       .replace(/\b([A-Z][A-Z0-9_]{2,})=("[^"]*"|'[^']*'|\S+)/g, "$1=***")
-      .replaceAll(cwd, ".")
-      .replaceAll(home, "~")
       .replaceAll(user, "user");
   };
 };

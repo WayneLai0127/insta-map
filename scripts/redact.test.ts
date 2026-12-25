@@ -32,6 +32,16 @@ describe("createRedactor", () => {
     );
   });
 
+  it("hides a remote host whatever its case", () => {
+    const redact = redactWith("A=mysql://DB.Example.com/live");
+    expect(redact("DB.Example.com db.example.com")).toBe("*** ***");
+  });
+
+  it("keeps the path of a web URL", () => {
+    const redact = redactWith("A=https://example.com/docs");
+    expect(redact("docs at example.com")).toBe("docs at ***");
+  });
+
   it("keeps the host, user and name of a local URL", () => {
     const line = 'database "app_db" at "127.0.0.1:3307" for root';
     const env = 'A="mysql://root:s3cr3t@127.0.0.1:3307/app_db"';
@@ -52,6 +62,16 @@ describe("createRedactor", () => {
     expect(redactWith("")("/home/sam/app/src /home/sam/.npmrc by sam")).toBe(
       "./src ~/.npmrc by user",
     );
+  });
+
+  it("hides personal paths that contain a secret", () => {
+    const redact = redactWith("A=home");
+    expect(redact("/home/sam/app/src")).toBe("./src");
+  });
+
+  it("hides a secret that is itself a personal path", () => {
+    const redact = redactWith("A=/home/sam/app/private.pem");
+    expect(redact("reading /home/sam/app/private.pem")).toBe("reading ***");
   });
 
   it("leaves ordinary output alone", () => {

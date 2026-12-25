@@ -429,7 +429,7 @@ const recordCommands = async (page, commands) => {
  * @param {Recorder["frames"]} frames
  * @param {string} dir
  * @param {string} out
- * @param {string} dither Text compresses far better without dithering.
+ * @param {string} dither Dithering only adds noise to text.
  */
 const encode = (frames, dir, out, dither) => {
   const last = frames.at(-1);
