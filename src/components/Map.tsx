@@ -41,7 +41,7 @@ const Map = ({
   places: Place[];
   selectedId: number | null;
   location: Point | null;
-  onSelect: (place: Place) => void;
+  onSelect: (place: Place, from: HTMLElement) => void;
   onDeselect: () => void;
 }) => {
   const [status, setStatus] = useState<"loading" | "ready" | "failed">(
@@ -113,11 +113,14 @@ const Map = ({
             onClick={(event) => {
               // Otherwise the map's own click handler closes the card again.
               event.originalEvent.stopPropagation();
-              onSelect(place);
+              const pin = event.target.getElement().querySelector("button");
+              if (pin) onSelect(place, pin);
             }}
           >
             <button
               type="button"
+              // The list is the keyboard path. Up to 1000 more tab stops would bury it.
+              tabIndex={-1}
               title={place.name}
               aria-label={place.name}
               className="block"

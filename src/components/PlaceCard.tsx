@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { Clock, Navigation, Phone, X } from "lucide-react";
 
@@ -18,6 +18,9 @@ const PlaceCard = ({
   onClose: () => void;
   onImageError: () => void;
 }) => {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => heading.current?.focus({ preventScroll: true }), []);
+
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       // An open account menu closes first. Capture sees it before it has closed.
@@ -36,17 +39,21 @@ const PlaceCard = ({
     <article
       aria-label={place.name}
       // The map centres the selected pin, so stay clear of the middle.
-      className="absolute inset-x-3 bottom-10 max-h-[min(40%,calc(50%-3rem))] space-y-3 overflow-y-auto break-words rounded-lg bg-card p-4 shadow-lg lg:inset-x-auto lg:bottom-auto lg:left-5 lg:top-5 lg:max-h-[calc(100%-5rem)] lg:w-72"
+      className="absolute inset-x-3 bottom-12 max-h-[min(40%,calc(50%-3.5rem))] space-y-3 overflow-y-auto break-words rounded-lg bg-card p-4 shadow-lg lg:inset-x-auto lg:bottom-auto lg:left-5 lg:top-5 lg:max-h-[calc(100%-5rem)] lg:w-72 short:left-3 short:right-auto short:top-3 short:max-h-none short:w-56"
     >
       <div className="flex items-start justify-between gap-2">
-        <h2 className="min-w-0 text-lg font-semibold leading-tight">
+        <h2
+          ref={heading}
+          tabIndex={-1}
+          className="min-w-0 text-lg font-semibold leading-tight"
+        >
           {place.name}
         </h2>
         <button
           type="button"
           aria-label="Close"
           onClick={onClose}
-          className="-mr-1 -mt-1 shrink-0 rounded p-1 hover:bg-accent"
+          className="-mr-2 -mt-2 shrink-0 rounded p-2 hover:bg-accent"
         >
           <X className="h-5 w-5" />
         </button>
@@ -74,12 +81,12 @@ const PlaceCard = ({
             className="h-6 w-6 rounded-full object-cover"
           />
         )}
-        {place.author}
+        <span className="min-w-0">{place.author}</span>
       </p>
       {place.openingHours && (
         <p className="flex items-center gap-2 text-sm">
           <Clock className="h-4 w-4 shrink-0" aria-label="Opening hours" />
-          {place.openingHours}
+          <span className="min-w-0">{place.openingHours}</span>
         </p>
       )}
       {place.contact && (

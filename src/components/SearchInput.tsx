@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 
 const DELAY_MS = 300;
+// Half-typed Chinese or Japanese matches nothing, so give it more time. Do not
+// wait for the end: Android keyboards treat every word as unfinished.
+const COMPOSING_DELAY_MS = 1000;
 
 /** Keeps the typed text locally and reports it once typing pauses. */
 const SearchInput = ({
@@ -26,12 +29,14 @@ const SearchInput = ({
 
   useEffect(() => {
     const search = text.trim();
-    // Half-typed Chinese or Japanese matches nothing, so wait for the final text.
-    if (composing || search === value) return;
-    const timer = setTimeout(() => {
-      setSent(search);
-      onChange(search);
-    }, DELAY_MS);
+    if (search === value) return;
+    const timer = setTimeout(
+      () => {
+        setSent(search);
+        onChange(search);
+      },
+      composing ? COMPOSING_DELAY_MS : DELAY_MS,
+    );
     return () => clearTimeout(timer);
   }, [text, value, composing, onChange]);
 
