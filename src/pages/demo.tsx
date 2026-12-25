@@ -18,7 +18,11 @@ const Demo = () => (
         </Link>
       </p>
       <main className="min-h-0 flex-1">
-        <PlaceMap places={demoPlaces} accounts={demoAccountViews} />
+        <PlaceMap
+          places={demoPlaces}
+          accounts={demoAccountViews}
+          onImageError={() => undefined}
+        />
       </main>
     </div>
   </>

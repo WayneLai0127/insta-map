@@ -11,6 +11,10 @@ describe("toPlace", () => {
         lat: "24.182",
         lng: "120.646",
         review: "Good",
+        stars: 5,
+        contactInfo: "0000000007",
+        openingHours: "18:00-02:00",
+        imageUrls: ["/a.png"],
         author: { name: "demo-a" },
       }),
     ).toEqual({
@@ -19,6 +23,10 @@ describe("toPlace", () => {
       lat: 24.182,
       lng: 120.646,
       review: "Good",
+      stars: 5,
+      contact: "0000000007",
+      openingHours: "18:00-02:00",
+      imageUrls: ["/a.png"],
       author: "demo-a",
     });
   });

@@ -2,7 +2,6 @@ import { useRef, useState } from "react";
 import { MapPin } from "lucide-react";
 import MapGL, { Marker, type MapRef } from "react-map-gl/maplibre";
 
-import MarkerCard from "./MarkerCard";
 import type { Place } from "~/utils/places";
 
 const MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
@@ -15,12 +14,19 @@ const WORKER_URL = new URL(
 
 const DEFAULT_VIEW = { latitude: 24.1252222, longitude: 120.682733, zoom: 9 };
 
-const Map = ({ places }: { places: Place[] }) => {
+const Map = ({
+  places,
+  selectedId,
+  onSelect,
+}: {
+  places: Place[];
+  selectedId: number | null;
+  onSelect: (id: number | null) => void;
+}) => {
   const mapRef = useRef<MapRef>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "failed">(
     "loading",
   );
-  const [selectedPlace, setSelectedPlace] = useState<Place | null>(null);
 
   const centerOn = (lat: number, lng: number) =>
     mapRef.current?.easeTo({ center: [lng, lat] });
@@ -38,7 +44,7 @@ const Map = ({ places }: { places: Place[] }) => {
   };
 
   const handleMarkerClick = (place: Place) => {
-    setSelectedPlace(place);
+    onSelect(place.id);
     centerOn(place.lat, place.lng);
   };
 
@@ -57,7 +63,7 @@ const Map = ({ places }: { places: Place[] }) => {
           // One missing tile after the map has loaded is not worth a message.
           setStatus((current) => (current === "ready" ? current : "failed"));
         }}
-        onClick={() => setSelectedPlace(null)}
+        onClick={() => onSelect(null)}
       >
         {places.map((place) => (
           <Marker
@@ -65,6 +71,7 @@ const Map = ({ places }: { places: Place[] }) => {
             latitude={place.lat}
             longitude={place.lng}
             anchor="bottom"
+            style={{ zIndex: place.id === selectedId ? 1 : 0 }}
             onClick={(event) => {
               // Otherwise the map's own click handler closes the card again.
               event.originalEvent.stopPropagation();
@@ -78,7 +85,9 @@ const Map = ({ places }: { places: Place[] }) => {
               className="block"
             >
               <MapPin
-                className="h-9 w-9 fill-red-600 text-white drop-shadow"
+                className={`h-9 w-9 text-white drop-shadow ${
+                  place.id === selectedId ? "fill-blue-700" : "fill-red-600"
+                }`}
                 strokeWidth={1.5}
               />
             </button>
@@ -95,7 +104,6 @@ const Map = ({ places }: { places: Place[] }) => {
             : "The map could not be loaded. Check your connection and reload the page."}
         </p>
       )}
-      {selectedPlace && <MarkerCard place={selectedPlace} />}
     </div>
   );
 };

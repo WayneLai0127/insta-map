@@ -5,6 +5,10 @@ export type Place = {
   lat: number;
   lng: number;
   review: string;
+  stars: number;
+  contact: string;
+  openingHours: string;
+  imageUrls: string[];
   author: string;
 };
 
@@ -20,6 +24,10 @@ type PostRow = {
   lat: unknown;
   lng: unknown;
   review: string;
+  stars: number;
+  contactInfo: string;
+  openingHours: string;
+  imageUrls: string[];
   author: { name: string };
 };
 
@@ -29,6 +37,10 @@ export const toPlace = (post: PostRow): Place => ({
   lat: Number(post.lat),
   lng: Number(post.lng),
   review: post.review,
+  stars: post.stars,
+  contact: post.contactInfo,
+  openingHours: post.openingHours,
+  imageUrls: post.imageUrls,
   author: post.author.name,
 });
 
