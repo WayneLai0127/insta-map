@@ -80,6 +80,7 @@ const PlaceMap = ({
       )}
       {selectedPlace && (
         <PlaceCard
+          key={selectedPlace.id}
           place={selectedPlace}
           avatar={
             accounts.find((account) => account.name === selectedPlace.author)

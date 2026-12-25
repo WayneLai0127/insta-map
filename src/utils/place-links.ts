@@ -6,6 +6,6 @@ export const directionsUrl = ({ lat, lng }: { lat: number; lng: number }) =>
 
 /** The contact column is free text, so only link what looks like a phone number. */
 export const phoneUrl = (contact: string) =>
-  /^\+?[\d\s()-]{6,}$/.test(contact)
+  /^\+?[\d\s()-]+$/.test(contact) && contact.replace(/\D/g, "").length >= 7
     ? `tel:${contact.replace(/[^\d+]/g, "")}`
     : undefined;
