@@ -10,7 +10,12 @@ const photos: Record<number, string> = {
   4: "/demo/cake.svg",
 };
 
-export const demoPlaces: Place[] = demoPosts.map((post) =>
+// Newest first, like the API.
+const newestFirst = [...demoPosts].sort((a, b) =>
+  b.createdAt.localeCompare(a.createdAt),
+);
+
+export const demoPlaces: Place[] = newestFirst.map((post) =>
   toPlace({
     ...post,
     author: { name: names.get(post.instagramId)! },

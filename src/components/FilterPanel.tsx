@@ -31,7 +31,7 @@ const FilterPanel = ({
   onChange: (changes: Partial<Filters>) => void;
   onClear: () => void;
 }) => (
-  <search className="absolute inset-x-3 top-3 z-10 space-y-2 rounded-lg bg-card p-3 shadow-lg md:left-auto md:right-5 md:top-5 md:w-80">
+  <search className="block space-y-2 p-3">
     <div className="flex gap-2">
       <SearchInput
         value={filters.search}

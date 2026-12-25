@@ -1,7 +1,14 @@
-import { useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import { MapPin } from "lucide-react";
 import MapGL, { Marker, type MapRef } from "react-map-gl/maplibre";
 
+import { boundsOf, type Point } from "~/utils/geo";
 import type { Place } from "~/utils/places";
 
 const MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
@@ -14,45 +21,67 @@ const WORKER_URL = new URL(
 
 const DEFAULT_VIEW = { latitude: 24.1252222, longitude: 120.682733, zoom: 9 };
 
+// Pins stand on their point, so they need more room above it.
+const FIT_OPTIONS = {
+  padding: { top: 80, bottom: 50, left: 50, right: 50 },
+  maxZoom: 14,
+};
+
+const idsOf = (places: Place[]) => places.map((place) => place.id).join();
+
 const Map = ({
+  mapRef,
   places,
   selectedId,
+  location,
   onSelect,
+  onDeselect,
 }: {
+  mapRef: RefObject<MapRef | null>;
   places: Place[];
   selectedId: number | null;
-  onSelect: (id: number | null) => void;
+  location: Point | null;
+  onSelect: (place: Place) => void;
+  onDeselect: () => void;
 }) => {
-  const mapRef = useRef<MapRef>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "failed">(
     "loading",
   );
+  const [initialBounds] = useState(() => boundsOf(places));
+  const fittedIds = useRef(idsOf(places));
 
-  const centerOn = (lat: number, lng: number) =>
-    mapRef.current?.easeTo({ center: [lng, lat] });
+  // Fit when the set of places changes, but not when the same ones are refetched.
+  const fitPlaces = useCallback(
+    (animate: boolean) => {
+      const map = mapRef.current;
+      const ids = idsOf(places);
+      if (!map || ids === fittedIds.current) return;
+      fittedIds.current = ids;
+      const bounds = boundsOf(places);
+      if (bounds) map.fitBounds(bounds, { ...FIT_OPTIONS, animate });
+    },
+    [mapRef, places],
+  );
+  useEffect(() => fitPlaces(status === "ready"), [fitPlaces, status]);
 
   const handleLoad = () => {
+    // The filters in a link can arrive while the map loads. Do not animate those.
+    fitPlaces(false);
     setStatus("ready");
     const map = mapRef.current?.getMap();
     map?.touchZoomRotate.disableRotation();
     map?.keyboard.disableRotation();
-    navigator.geolocation?.getCurrentPosition(
-      ({ coords }) => centerOn(coords.latitude, coords.longitude),
-      (error) =>
-        console.warn("Could not get the current location:", error.message),
-    );
-  };
-
-  const handleMarkerClick = (place: Place) => {
-    onSelect(place.id);
-    centerOn(place.lat, place.lng);
   };
 
   return (
     <div className="relative h-full w-full">
       <MapGL
         ref={mapRef}
-        initialViewState={DEFAULT_VIEW}
+        initialViewState={
+          initialBounds
+            ? { bounds: initialBounds, fitBoundsOptions: FIT_OPTIONS }
+            : DEFAULT_VIEW
+        }
         mapStyle={MAP_STYLE}
         workerUrl={WORKER_URL}
         dragRotate={false}
@@ -63,8 +92,17 @@ const Map = ({
           // One missing tile after the map has loaded is not worth a message.
           setStatus((current) => (current === "ready" ? current : "failed"));
         }}
-        onClick={() => onSelect(null)}
+        onClick={onDeselect}
       >
+        {location && (
+          <Marker latitude={location.lat} longitude={location.lng}>
+            <span
+              role="img"
+              aria-label="Your location"
+              className="block h-4 w-4 rounded-full border-2 border-white bg-sky-500 shadow-[0_0_0_6px_rgba(14,165,233,0.3)]"
+            />
+          </Marker>
+        )}
         {places.map((place) => (
           <Marker
             key={place.id}
@@ -75,7 +113,7 @@ const Map = ({
             onClick={(event) => {
               // Otherwise the map's own click handler closes the card again.
               event.originalEvent.stopPropagation();
-              handleMarkerClick(place);
+              onSelect(place);
             }}
           >
             <button

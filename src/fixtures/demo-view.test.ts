@@ -16,3 +16,8 @@ it("gives every place photos that exist", () => {
   for (const url of demoPlaces.flatMap((place) => place.imageUrls))
     expect(existsSync(`public${url}`), url).toBe(true);
 });
+
+it("lists the newest place first", () => {
+  expect(demoPlaces[0]?.name).toBe("Juniper Pocket Bakery");
+  expect(demoPlaces.at(-1)?.name).toBe("Quillfeather Noodle House");
+});
