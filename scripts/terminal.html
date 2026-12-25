@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Terminal recording</title>
+    <style>
+      body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        background: #0f172a;
+        color: #e2e8f0;
+        font:
+          14px/1.5 ui-monospace,
+          Menlo,
+          Consolas,
+          monospace;
+      }
+      header {
+        padding: 10px 16px;
+        background: #1e293b;
+        color: #94a3b8;
+      }
+      main {
+        flex: 1;
+        overflow: hidden;
+        padding: 12px 16px 24px;
+      }
+      main div {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        min-height: 1.5em;
+      }
+      .command {
+        color: #7dd3fc;
+        font-weight: 700;
+      }
+      .pass {
+        color: #4ade80;
+      }
+      .fail {
+        color: #f87171;
+      }
+    </style>
+  </head>
+  <body>
+    <header></header>
+    <main></main>
+    <script>
+      const main = document.querySelector("main");
+      window.setHeader = (text) => {
+        document.querySelector("header").textContent = text;
+      };
+      window.addLines = (lines, className = "") => {
+        for (const line of lines) {
+          const row = document.createElement("div");
+          row.className = className;
+          row.textContent = line;
+          main.append(row);
+        }
+        main.scrollTop = main.scrollHeight;
+      };
+    </script>
+  </body>
+</html>

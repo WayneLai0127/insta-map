@@ -1,28 +1,89 @@
-# Create T3 App
+# Insta Map
 
-This is a [T3 Stack](https://create.t3.gg/) project bootstrapped with `create-t3-app`.
+Insta Map plots Instagrammers' place reviews on a map. Pick one or more accounts to see only their reviews, and click a marker to read one.
 
-## What's next? How do I make an app with this?
+It is a Next.js app (Pages Router) with a tRPC API, Prisma on MySQL, images in S3 and Google Maps.
 
-We try to keep this project as simple as possible, so you can start with just the scaffolding we set up for you, and add additional things later when they become necessary.
+> [!NOTE]
+> The production database is currently unavailable, so <https://insta-map.vercel.app> loads but shows "Something went wrong while fetching posts...". Local development uses its own database and is not affected.
 
-If you are not familiar with the different technologies used in this project, please refer to the respective docs. If you still are in the wind, please join our [Discord](https://t3.gg/discord) and ask for help.
+## Setup
 
-- [Next.js](https://nextjs.org)
-- [NextAuth.js](https://next-auth.js.org)
-- [Prisma](https://prisma.io)
-- [Tailwind CSS](https://tailwindcss.com)
-- [tRPC](https://trpc.io)
+You need Node.js 22 or newer and Docker.
 
-## Learn More
+```bash
+npm ci
+cp .env.example .env
+docker compose up -d --wait
+npm run db:push
+npm run db:seed
+npm run dev
+```
 
-To learn more about the [T3 Stack](https://create.t3.gg/), take a look at the following resources:
+The app runs at <http://localhost:3000>. MySQL listens on `127.0.0.1:3307`, so it does not clash with one already on 3306. `docker compose down` stops it, and adding `-v` also deletes its data.
 
-- [Documentation](https://create.t3.gg/)
-- [Learn the T3 Stack](https://create.t3.gg/en/faq#what-learning-resources-are-currently-available) — Check out these awesome tutorials
+The dummy values in `.env.example` are enough to start the app and query the database:
 
-You can check out the [create-t3-app GitHub repository](https://github.com/t3-oss/create-t3-app) — your feedback and contributions are welcome!
+```bash
+curl 'http://localhost:3000/api/trpc/post.getByIgId?input=%7B%22json%22%3A%7B%22id%22%3A1%7D%7D'
+```
 
-## How do I deploy this?
+The home page needs more than that. It looks up images in S3, so without real AWS values it shows "Something went wrong while fetching posts...", and the map needs a real Google Maps key.
 
-Follow our deployment guides for [Vercel](https://create.t3.gg/en/deployment/vercel), [Netlify](https://create.t3.gg/en/deployment/netlify) and [Docker](https://create.t3.gg/en/deployment/docker) for more information.
+## Commands
+
+| Command           | What it does                                                         |
+| ----------------- | -------------------------------------------------------------------- |
+| `npm run dev`     | Start the development server                                         |
+| `npm run build`   | Build for production                                                 |
+| `npm run check`   | Run the typecheck, lint, format check and tests at the same time     |
+| `npm test`        | Run the tests                                                        |
+| `npm run db:push` | Apply `prisma/schema.prisma` to the database in `DATABASE_URL`       |
+| `npm run db:seed` | Load the demo data. Safe to repeat, and refuses a non-local database |
+| `npm run record`  | Record a page or a terminal command as MP4 and GIF                   |
+
+The demo data in `src/fixtures/demo-data.ts` is invented. Seeding overwrites the accounts and posts that have the same ids.
+
+## Environment variables
+
+`src/env.mjs` validates these when the app starts or builds. Set `SKIP_ENV_VALIDATION=1` to skip that.
+
+| Variable                            | Required | Purpose                                                     |
+| ----------------------------------- | -------- | ----------------------------------------------------------- |
+| `DATABASE_URL`                      | Yes      | MySQL connection string                                     |
+| `AWS_S3_ACCESS_KEY_ID`              | Yes      | Reads images from S3                                        |
+| `AWS_S3_SECRET_ACCESS_KEY`          | Yes      | Reads images from S3                                        |
+| `AWS_S3_BUCKET_NAME`                | Yes      | Bucket that holds the images                                |
+| `AWS_S3_REGION`                     | No       | Bucket region. Falls back to `AWS_REGION`, then `us-east-1` |
+| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`   | Yes      | Google Maps JavaScript API key                              |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | No       | Loads Clerk when set. Nothing in the app needs sign-in yet  |
+
+## Recording evidence
+
+Each pull request includes a screen recording. `npm run record` drives headless Chrome and needs [ffmpeg](https://ffmpeg.org) and Google Chrome. Set `CHROME_PATH` if Chrome is not in the usual place.
+
+To record commands and their live output:
+
+```bash
+npm run record -- terminal out/check --run "npm run check" --run "npm run build"
+```
+
+The recording shows the commit, each command and its exit code. It stops at the first command that fails, and then exits with an error itself. Commands do not inherit your shell's variables. Values from `.env` files (four characters or longer), `NAME=value` assignments and your home folder are hidden, but watch the result before you publish it.
+
+To record a page, write the steps in a file:
+
+```js
+// out/steps.mjs
+export default async (page) => {
+  await page.waitFor(`document.querySelector("#instagramAccount")`);
+  await page.caption("Filter by account");
+  await page.click("#instagramAccount");
+  page.assert(page.logs.length === 0, "no console errors");
+};
+```
+
+```bash
+npm run record -- page http://localhost:3000 out/steps.mjs out/filter
+```
+
+`scripts/record.mjs` has the full list of helpers. Add `--width 390 --height 844` for a phone-sized page. Idle stretches longer than four seconds are cut short.

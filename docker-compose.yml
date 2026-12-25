@@ -1,0 +1,21 @@
+name: insta-map
+
+services:
+  db:
+    image: mysql:8.4
+    ports:
+      - "127.0.0.1:3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: insta_map_local
+      MYSQL_DATABASE: insta_map
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      # 127.0.0.1 forces TCP, which only answers once first-run setup is over.
+      test: mysqladmin ping -h 127.0.0.1 -uroot -pinsta_map_local --silent
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+volumes:
+  db-data:

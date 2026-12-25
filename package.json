@@ -4,13 +4,18 @@
   "private": true,
   "scripts": {
     "build": "next build",
+    "check": "node scripts/check.mjs",
     "db:push": "prisma db push",
+    "db:seed": "prisma db seed",
     "dev": "next dev",
-    "postinstall": "prisma generate",
+    "format:check": "prettier --check .",
     "lint": "eslint .",
+    "postinstall": "prisma generate",
+    "prepare": "husky install",
+    "record": "node scripts/record.mjs",
     "start": "next start",
-    "typecheck": "tsc --noEmit",
-    "prepare": "husky install"
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1144.0",
@@ -49,11 +54,16 @@
     "prettier-plugin-tailwindcss": "^0.5.1",
     "prisma": "^5.1.1",
     "tailwindcss": "^3.3.3",
+    "tsx": "^4.23.16",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.71.0"
+    "typescript-eslint": "^8.71.0",
+    "vitest": "^4.1.12"
   },
   "ct3aMetadata": {
     "initVersion": "7.20.2"
   },
-  "packageManager": "npm@9.5.1"
+  "packageManager": "npm@9.5.1",
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  }
 }
