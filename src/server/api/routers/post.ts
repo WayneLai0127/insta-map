@@ -25,7 +25,7 @@ async function addImageToPost<T extends Post>(
     );
   } catch (error) {
     console.error("Could not load post images from S3:", error);
-    return posts.map((post) => ({ ...post, imageUrls: [] }));
+    return posts.map((post) => ({ ...post, imageUrls: [] as string[] }));
   }
 }
 

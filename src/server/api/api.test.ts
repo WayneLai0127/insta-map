@@ -242,6 +242,13 @@ describe("errors", () => {
     });
   });
 
+  it("keeps the message of a BAD_REQUEST error", async () => {
+    const response = await fetch(`${baseUrl}/post.getByIgId?input=nope`);
+
+    expect(response.status).toBe(400);
+    expect(await response.text()).toContain("is not valid JSON");
+  });
+
   it("keeps the message of a NOT_FOUND error", async () => {
     const { status, error } = await call("post.hello", { text: "hi" });
 
