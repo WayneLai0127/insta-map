@@ -2,7 +2,7 @@
 
 Insta Map plots Instagrammers' place reviews on a map. Pick one or more accounts to see only their reviews, and click a marker to read one.
 
-It is a Next.js app (Pages Router) with a tRPC API, Prisma on MySQL, images in S3 and Google Maps.
+It is a Next.js app (Pages Router) with a tRPC API, Prisma on MySQL, images in S3 and a [MapLibre](https://maplibre.org) map.
 
 > [!NOTE]
 > The production database is currently unavailable, so <https://insta-map.vercel.app> loads but shows "Something went wrong while fetching posts...". Local development uses its own database and is not affected.
@@ -28,7 +28,9 @@ The dummy values in `.env.example` are enough to start the app and query the dat
 curl http://localhost:3000/api/trpc/post.getAll
 ```
 
-Without real AWS values, posts have no images and accounts use a default avatar; the server logs the S3 error. The map needs a real Google Maps key.
+Without real AWS values, posts have no images and accounts use a default avatar; the server logs the S3 error.
+
+The map needs no key. Its style and tiles come from [OpenFreeMap](https://openfreemap.org), which is free, has no uptime guarantee and requires the attribution shown in the corner of the map.
 
 ## Commands
 
@@ -55,7 +57,6 @@ The demo data in `src/fixtures/demo-data.ts` is invented. Seeding overwrites the
 | `AWS_S3_SECRET_ACCESS_KEY`          | Yes      | Reads images from S3                                        |
 | `AWS_S3_BUCKET_NAME`                | Yes      | Bucket that holds the images                                |
 | `AWS_S3_REGION`                     | No       | Bucket region. Falls back to `AWS_REGION`, then `us-east-1` |
-| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`   | Yes      | Google Maps JavaScript API key                              |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | No       | Loads Clerk when set. Nothing in the app needs sign-in yet  |
 
 ## Recording evidence
