@@ -1,6 +1,12 @@
 import Link from "next/link";
 
-const LoadError = ({ onRetry }: { onRetry: () => void }) => (
+const LoadError = ({
+  retrying,
+  onRetry,
+}: {
+  retrying: boolean;
+  onRetry: () => void;
+}) => (
   <main className="flex h-screen items-center justify-center bg-muted p-4">
     <div
       role="alert"
@@ -16,10 +22,12 @@ const LoadError = ({ onRetry }: { onRetry: () => void }) => (
       <div className="mt-6 flex justify-center gap-3">
         <button
           type="button"
-          onClick={onRetry}
-          className="rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground hover:bg-primary/90"
+          // Not "disabled", which would drop the keyboard focus.
+          aria-disabled={retrying}
+          onClick={() => !retrying && onRetry()}
+          className="min-w-28 rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground hover:bg-primary/90 aria-disabled:opacity-60"
         >
-          Try again
+          {retrying ? "Trying..." : "Try again"}
         </button>
         <Link
           href="/demo"

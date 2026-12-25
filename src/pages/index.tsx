@@ -25,9 +25,10 @@ const Home = () => {
   if (state === "error")
     return (
       <LoadError
+        retrying={posts.isFetching || accounts.isFetching}
         onRetry={() => {
           for (const query of [posts, accounts])
-            if (query.isError) void query.refetch();
+            if (query.data === undefined) void query.refetch();
         }}
       />
     );
