@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState, type RefObject } from "react";
 import { useRouter } from "next/router";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import type { MapRef } from "react-map-gl/maplibre";
@@ -19,6 +19,9 @@ import type { Account, Place } from "~/utils/places";
 import { useLocation } from "~/utils/use-location";
 
 const NO_FILTERS: Filters = { search: "", minStars: 0, accounts: [] };
+
+const centerOn = (map: RefObject<MapRef | null>, { lat, lng }: Point) =>
+  map.current?.easeTo({ center: [lng, lat] });
 
 const PlaceMap = ({
   places,
@@ -78,13 +81,24 @@ const PlaceMap = ({
     [visiblePlaces, sort, location],
   );
 
-  const centerOn = ({ lat, lng }: Point) =>
-    mapRef.current?.easeTo({ center: [lng, lat] });
-  const selectPlace = (place: Place, from: HTMLElement) => {
+  const selections = useRef(0);
+  const selectPlace = useCallback((place: Place, from: HTMLElement) => {
+    selections.current++;
     opener.current = from;
     setSheetOpen(false);
     setSelectedId(place.id);
-    centerOn(place);
+    centerOn(mapRef, place);
+  }, []);
+  const showLocation = () => {
+    const before = selections.current;
+    locate((found) => {
+      // A place picked while waiting for the answer stays in view.
+      if (selections.current !== before) return;
+      // Near me is inside the sheet, so its focus has to move first.
+      sheetToggle.current?.focus();
+      setSheetOpen(false);
+      centerOn(mapRef, found);
+    });
   };
 
   return (
@@ -95,7 +109,7 @@ const PlaceMap = ({
           event.preventDefault();
           document.getElementById("places")?.focus();
         }}
-        className="z-20 hidden rounded bg-card px-3 py-2 font-medium shadow-lg md:sr-only md:block md:focus:not-sr-only md:focus:absolute md:focus:left-3 md:focus:top-3"
+        className="z-20 hidden rounded bg-card px-3 py-2 font-medium shadow-lg md:sr-only md:block md:focus:not-sr-only md:focus:absolute md:focus:left-3 md:focus:top-3 md:focus:px-3 md:focus:py-2"
       >
         Skip to the list of places
       </a>
@@ -136,13 +150,7 @@ const PlaceMap = ({
           status={locationStatus}
           hasLocation={location !== null}
           sort={sort}
-          onLocate={() =>
-            locate((found) => {
-              if (sheetOpen) sheetToggle.current?.focus();
-              setSheetOpen(false);
-              centerOn(found);
-            })
-          }
+          onLocate={showLocation}
           onSort={setSort}
         />
         <div className="border-t md:min-h-0 md:flex-1 md:overflow-y-auto">
