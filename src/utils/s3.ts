@@ -1,10 +1,7 @@
 import {
   GetObjectCommand,
-  HeadObjectCommand,
   ListObjectsV2Command,
-  NotFound,
   S3Client,
-  S3ServiceException,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import type { PathType } from "./s3-types";
@@ -45,48 +42,29 @@ export const generatePresignedURL = async (
   return getSignedUrl(s3, command, { expiresIn: expiration });
 };
 
-export const hasObject = async (objectKey: PathType): Promise<boolean> => {
-  const command = new HeadObjectCommand({
-    Bucket: process.env.AWS_S3_BUCKET_NAME!,
-    Key: objectKey,
-  });
+/** A page holds up to 1000 keys. The cap stops a bad token from looping forever. */
+const MAX_LIST_PAGES = 20;
 
-  try {
-    await s3.send(command);
-    return true; // Object exists
-  } catch (error) {
-    if (
-      error instanceof NotFound ||
-      (error instanceof S3ServiceException && error.name === "NotFound")
-    )
-      return false;
-    throw error;
+/** Lists every key that starts with `prefix`. */
+export const listKeys = async (prefix: string): Promise<string[]> => {
+  const keys = new Set<string>();
+  let token: string | undefined;
+
+  for (let page = 0; page < MAX_LIST_PAGES; page++) {
+    const data = await s3.send(
+      new ListObjectsV2Command({
+        Bucket: process.env.AWS_S3_BUCKET_NAME!,
+        Prefix: prefix,
+        ContinuationToken: token,
+      }),
+    );
+    for (const { Key } of data.Contents ?? []) if (Key) keys.add(Key);
+    token = data.NextContinuationToken;
+    if (!data.IsTruncated || !token) return [...keys];
   }
-};
 
-export const listObjectsInFolder = async (
-  folderPath: string,
-  excludeFolders = true,
-  excludeCurrentFolder = true,
-): Promise<string[]> => {
-  const command = new ListObjectsV2Command({
-    Bucket: process.env.AWS_S3_BUCKET_NAME!,
-    Prefix: folderPath,
-  });
-
-  const files: string[] = [];
-
-  const data = await s3.send(command);
-  if (data.Contents) {
-    for (const object of data.Contents) {
-      if (object.Key) {
-        // Extract the file name from the full object key
-        const fileName = object.Key.replace(`${folderPath}`, "");
-        if (excludeFolders && fileName.split("/").length > 2) continue;
-        if (excludeCurrentFolder && fileName === "/") continue;
-        files.push(fileName);
-      }
-    }
-  }
-  return files;
+  console.error(
+    `S3 listing of ${prefix} stopped after ${MAX_LIST_PAGES} pages`,
+  );
+  return [...keys];
 };

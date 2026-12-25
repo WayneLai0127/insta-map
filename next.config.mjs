@@ -23,6 +23,10 @@ const config = {
         protocol: "https",
         hostname: "insta-map-bucket.*.amazonaws.com",
       },
+      {
+        protocol: "https",
+        hostname: "insta-map-bucket.s3.*.amazonaws.com",
+      },
     ],
   },
 };

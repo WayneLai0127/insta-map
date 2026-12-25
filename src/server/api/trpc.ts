@@ -60,6 +60,15 @@ export const createTRPCContext = (_opts: CreateNextContextOptions) => {
 const t = initTRPC.context<typeof createTRPCContext>().create({
   transformer: superjson,
   errorFormatter({ shape, error }) {
+    if (error.code === "INTERNAL_SERVER_ERROR") {
+      // The original message can name the database host or show a query.
+      const { code, httpStatus, path } = shape.data;
+      return {
+        ...shape,
+        message: "Something went wrong on the server.",
+        data: { code, httpStatus, path, zodError: null },
+      };
+    }
     return {
       ...shape,
       data: {
