@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState, type RefObject } from "react";
 import { useRouter } from "next/router";
 import type { MapRef } from "react-map-gl/maplibre";
 
@@ -18,6 +18,9 @@ import type { Account, Place } from "~/utils/places";
 import { useLocation } from "~/utils/use-location";
 
 const NO_FILTERS: Filters = { search: "", minStars: 0, accounts: [] };
+
+const centerOn = (map: RefObject<MapRef | null>, { lat, lng }: Point) =>
+  map.current?.easeTo({ center: [lng, lat] });
 
 const PlaceMap = ({
   places,
@@ -67,11 +70,18 @@ const PlaceMap = ({
     [visiblePlaces, sort, location],
   );
 
-  const centerOn = ({ lat, lng }: Point) =>
-    mapRef.current?.easeTo({ center: [lng, lat] });
-  const selectPlace = (place: Place) => {
+  const selections = useRef(0);
+  const selectPlace = useCallback((place: Place) => {
+    selections.current++;
     setSelectedId(place.id);
-    centerOn(place);
+    centerOn(mapRef, place);
+  }, []);
+  const showLocation = () => {
+    const before = selections.current;
+    locate((found) => {
+      // A place picked while waiting for the answer stays in view.
+      if (selections.current === before) centerOn(mapRef, found);
+    });
   };
 
   return (
@@ -89,7 +99,7 @@ const PlaceMap = ({
           status={locationStatus}
           hasLocation={location !== null}
           sort={sort}
-          onLocate={() => locate(centerOn)}
+          onLocate={showLocation}
           onSort={setSort}
         />
         <div className="hidden min-h-0 flex-1 overflow-y-auto border-t md:block">

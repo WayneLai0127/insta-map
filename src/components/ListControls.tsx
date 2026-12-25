@@ -27,8 +27,7 @@ const ListControls = ({
     <div className="flex items-center justify-between gap-2 text-sm">
       <button
         type="button"
-        aria-disabled={status === "locating"}
-        onClick={() => status !== "locating" && onLocate()}
+        onClick={onLocate}
         className="flex h-9 shrink-0 items-center gap-2 rounded-md border px-3 font-medium hover:bg-accent"
       >
         <LocateFixed className="h-4 w-4" />

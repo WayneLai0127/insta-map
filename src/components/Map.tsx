@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import { MapPin } from "lucide-react";
 import MapGL, { Marker, type MapRef } from "react-map-gl/maplibre";
 
@@ -45,16 +51,22 @@ const Map = ({
   const fittedIds = useRef(idsOf(places));
 
   // Fit when the set of places changes, but not when the same ones are refetched.
-  useEffect(() => {
-    const map = mapRef.current;
-    const ids = idsOf(places);
-    if (!map || ids === fittedIds.current) return;
-    fittedIds.current = ids;
-    const bounds = boundsOf(places);
-    if (bounds) map.fitBounds(bounds, FIT_OPTIONS);
-  }, [mapRef, places, status]);
+  const fitPlaces = useCallback(
+    (animate: boolean) => {
+      const map = mapRef.current;
+      const ids = idsOf(places);
+      if (!map || ids === fittedIds.current) return;
+      fittedIds.current = ids;
+      const bounds = boundsOf(places);
+      if (bounds) map.fitBounds(bounds, { ...FIT_OPTIONS, animate });
+    },
+    [mapRef, places],
+  );
+  useEffect(() => fitPlaces(status === "ready"), [fitPlaces, status]);
 
   const handleLoad = () => {
+    // The filters in a link can arrive while the map loads. Do not animate those.
+    fitPlaces(false);
     setStatus("ready");
     const map = mapRef.current?.getMap();
     map?.touchZoomRotate.disableRotation();
