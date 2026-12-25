@@ -20,11 +20,14 @@ const PlaceCard = ({
 }) => {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      // The account menu handles Escape first when it is open.
-      if (event.key === "Escape" && !event.defaultPrevented) onClose();
+      // An open account menu closes first. Capture sees it before it has closed.
+      const inOpenMenu =
+        event.target instanceof Element &&
+        event.target.getAttribute("aria-expanded") === "true";
+      if (event.key === "Escape" && !inOpenMenu) onClose();
     };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
+    document.addEventListener("keydown", handleKeyDown, true);
+    return () => document.removeEventListener("keydown", handleKeyDown, true);
   }, [onClose]);
 
   const phone = phoneUrl(place.contact);
@@ -33,15 +36,17 @@ const PlaceCard = ({
     <article
       aria-label={place.name}
       // The map centres the selected pin, so stay clear of the middle.
-      className="absolute inset-x-3 bottom-10 max-h-[40%] space-y-3 overflow-y-auto rounded-lg bg-card p-4 shadow-lg lg:inset-x-auto lg:bottom-auto lg:left-5 lg:top-5 lg:max-h-[calc(100%-5rem)] lg:w-72"
+      className="absolute inset-x-3 bottom-10 max-h-[min(40%,calc(50%-3rem))] space-y-3 overflow-y-auto break-words rounded-lg bg-card p-4 shadow-lg lg:inset-x-auto lg:bottom-auto lg:left-5 lg:top-5 lg:max-h-[calc(100%-5rem)] lg:w-72"
     >
       <div className="flex items-start justify-between gap-2">
-        <h2 className="text-lg font-semibold leading-tight">{place.name}</h2>
+        <h2 className="min-w-0 text-lg font-semibold leading-tight">
+          {place.name}
+        </h2>
         <button
           type="button"
           aria-label="Close"
           onClick={onClose}
-          className="-mr-1 -mt-1 rounded p-1 hover:bg-accent"
+          className="-mr-1 -mt-1 shrink-0 rounded p-1 hover:bg-accent"
         >
           <X className="h-5 w-5" />
         </button>
@@ -59,11 +64,13 @@ const PlaceCard = ({
       <p className="flex items-center gap-2 text-sm text-muted-foreground">
         {avatar && (
           <Image
+            key={avatar}
             src={avatar}
             alt=""
             width={24}
             height={24}
             unoptimized
+            onError={onImageError}
             className="h-6 w-6 rounded-full object-cover"
           />
         )}
