@@ -20,14 +20,14 @@ const ListControls = ({
   status: keyof typeof MESSAGES;
   hasLocation: boolean;
   sort: Sort;
-  onLocate: () => void;
+  onLocate: (button: HTMLElement) => void;
   onSort: (sort: Sort) => void;
 }) => (
   <div className="px-3 pb-3">
     <div className="flex items-center justify-between gap-2 text-sm">
       <button
         type="button"
-        onClick={onLocate}
+        onClick={(event) => onLocate(event.currentTarget)}
         className="flex h-9 shrink-0 items-center gap-2 rounded-md border px-3 font-medium hover:bg-accent"
       >
         <LocateFixed className="h-4 w-4" />

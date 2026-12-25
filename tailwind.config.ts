@@ -16,6 +16,13 @@ module.exports = {
       },
     },
     extend: {
+      screens: {
+        // Phones held sideways, where a card below the pin would be a thin strip.
+        // The gap leaves out widths where the sidebar makes the map too narrow.
+        short: {
+          raw: "(max-height: 480px) and (max-width: 767px), (max-height: 480px) and (min-width: 840px) and (max-width: 1023px)",
+        },
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",

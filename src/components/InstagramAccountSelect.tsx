@@ -23,6 +23,8 @@ const InstagramAccountSelect = ({
     onChange={(selected) => onChange(selected.map((option) => option.value))}
     value={options.filter((option) => selectedValues.includes(option.value))}
     options={options}
+    // Scrolling would push the control out of the phone-sized sheet.
+    menuShouldScrollIntoView={false}
     isMulti
   />
 );

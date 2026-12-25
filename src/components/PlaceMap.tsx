@@ -64,9 +64,13 @@ const PlaceMap = ({
   const sheetToggle = useRef<HTMLButtonElement>(null);
   const opener = useRef<HTMLElement>(null);
   const closeCard = useCallback(() => {
+    const focused = document.activeElement;
+    const focusIsInCard =
+      focused === document.body || focused?.closest("article");
     setSelectedId(null);
+    if (!focusIsInCard) return;
     // A row inside the closed sheet cannot take the focus, but the toggle can.
-    if (opener.current?.checkVisibility()) opener.current.focus();
+    if (opener.current?.getClientRects().length) opener.current.focus();
     else sheetToggle.current?.focus();
   }, []);
 
@@ -89,15 +93,17 @@ const PlaceMap = ({
     setSelectedId(place.id);
     centerOn(mapRef, place);
   }, []);
-  const showLocation = () => {
+  const showLocation = (button: HTMLElement) => {
     const before = selections.current;
     locate((found) => {
       // A place picked while waiting for the answer stays in view.
       if (selections.current !== before) return;
-      // Near me is inside the sheet, so its focus has to move first.
+      centerOn(mapRef, found);
+      // Show the map, unless the visitor has gone on to use the sheet.
+      const focused = document.activeElement;
+      if (focused !== button && focused !== document.body) return;
       sheetToggle.current?.focus();
       setSheetOpen(false);
-      centerOn(mapRef, found);
     });
   };
 
@@ -118,7 +124,11 @@ const PlaceMap = ({
         type="button"
         aria-expanded={sheetOpen}
         aria-controls="results"
-        onClick={() => setSheetOpen(!sheetOpen)}
+        onClick={() => {
+          setSheetOpen(!sheetOpen);
+          // The sheet would cover an open card.
+          setSelectedId(null);
+        }}
         className="flex h-12 shrink-0 items-center justify-center gap-2 border-t bg-card font-medium md:hidden"
       >
         {sheetOpen ? (

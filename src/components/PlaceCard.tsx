@@ -39,7 +39,7 @@ const PlaceCard = ({
     <article
       aria-label={place.name}
       // The map centres the selected pin, so stay clear of the middle.
-      className="absolute inset-x-3 bottom-12 max-h-[min(40%,calc(50%-3.5rem))] space-y-3 overflow-y-auto break-words rounded-lg bg-card p-4 shadow-lg lg:inset-x-auto lg:bottom-auto lg:left-5 lg:top-5 lg:max-h-[calc(100%-5rem)] lg:w-72"
+      className="absolute inset-x-3 bottom-12 max-h-[min(40%,calc(50%-3.5rem))] space-y-3 overflow-y-auto break-words rounded-lg bg-card p-4 shadow-lg lg:inset-x-auto lg:bottom-auto lg:left-5 lg:top-5 lg:max-h-[calc(100%-5rem)] lg:w-72 short:left-3 short:right-auto short:top-3 short:max-h-none short:w-56"
     >
       <div className="flex items-start justify-between gap-2">
         <h2
