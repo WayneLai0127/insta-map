@@ -2,10 +2,12 @@
 
 Insta Map plots Instagrammers' place reviews on a map. Pick one or more accounts to see only their reviews, and click a marker to read one.
 
+`/demo` shows the same map with invented places and needs no database.
+
 It is a Next.js app (Pages Router) with a tRPC API, Prisma on MySQL, images in S3 and a [MapLibre](https://maplibre.org) map.
 
 > [!NOTE]
-> The production database is currently unavailable, so <https://insta-map.vercel.app> loads but shows "Something went wrong while fetching posts...". Local development uses its own database and is not affected.
+> The production database is currently unavailable, so <https://insta-map.vercel.app> shows an error with a link to the demo. Local development uses its own database and is not affected.
 
 ## Setup
 

@@ -3,9 +3,7 @@ import { MapPin } from "lucide-react";
 import MapGL, { Marker, type MapRef } from "react-map-gl/maplibre";
 
 import MarkerCard from "./MarkerCard";
-import type { RouterOutputs } from "~/utils/api";
-
-type Post = RouterOutputs["post"]["getAll"][number];
+import type { Place } from "~/utils/places";
 
 const MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
 
@@ -17,12 +15,12 @@ const WORKER_URL = new URL(
 
 const DEFAULT_VIEW = { latitude: 24.1252222, longitude: 120.682733, zoom: 9 };
 
-const Map = ({ posts }: { posts: Post[] }) => {
+const Map = ({ places }: { places: Place[] }) => {
   const mapRef = useRef<MapRef>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "failed">(
     "loading",
   );
-  const [selectedPost, setSelectedPost] = useState<Post | null>(null);
+  const [selectedPlace, setSelectedPlace] = useState<Place | null>(null);
 
   const centerOn = (lat: number, lng: number) =>
     mapRef.current?.easeTo({ center: [lng, lat] });
@@ -39,13 +37,13 @@ const Map = ({ posts }: { posts: Post[] }) => {
     );
   };
 
-  const handleMarkerClick = (post: Post) => {
-    setSelectedPost(post);
-    centerOn(Number(post.lat), Number(post.lng));
+  const handleMarkerClick = (place: Place) => {
+    setSelectedPlace(place);
+    centerOn(place.lat, place.lng);
   };
 
   return (
-    <div className="relative h-screen w-full">
+    <div className="relative h-full w-full">
       <MapGL
         ref={mapRef}
         initialViewState={DEFAULT_VIEW}
@@ -59,24 +57,24 @@ const Map = ({ posts }: { posts: Post[] }) => {
           // One missing tile after the map has loaded is not worth a message.
           setStatus((current) => (current === "ready" ? current : "failed"));
         }}
-        onClick={() => setSelectedPost(null)}
+        onClick={() => setSelectedPlace(null)}
       >
-        {posts.map((post) => (
+        {places.map((place) => (
           <Marker
-            key={post.id}
-            latitude={Number(post.lat)}
-            longitude={Number(post.lng)}
+            key={place.id}
+            latitude={place.lat}
+            longitude={place.lng}
             anchor="bottom"
             onClick={(event) => {
               // Otherwise the map's own click handler closes the card again.
               event.originalEvent.stopPropagation();
-              handleMarkerClick(post);
+              handleMarkerClick(place);
             }}
           >
             <button
               type="button"
-              title={post.locationName}
-              aria-label={post.locationName}
+              title={place.name}
+              aria-label={place.name}
               className="block"
             >
               <MapPin
@@ -97,7 +95,7 @@ const Map = ({ posts }: { posts: Post[] }) => {
             : "The map could not be loaded. Check your connection and reload the page."}
         </p>
       )}
-      {selectedPost && <MarkerCard post={selectedPost} />}
+      {selectedPlace && <MarkerCard place={selectedPlace} />}
     </div>
   );
 };
